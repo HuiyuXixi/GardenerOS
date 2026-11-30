@@ -1,19 +1,17 @@
 #![no_std]
 #![no_main]
-
+use core::arch::global_asm;
 #[macro_use]
 mod console;
 mod lang_items;
 mod sbi;
-mod batch;
-mod trap;
 mod syscall;
-
-use core::arch::global_asm;
-
+mod trap;
+mod batch;
+mod config;
+mod loader;
 global_asm!(include_str!("entry.asm"));
 global_asm!(include_str!("link_app.S"));
-
 fn clear_bss() {
     extern "C" {
         fn sbss();
@@ -23,7 +21,6 @@ fn clear_bss() {
     let ebss_ptr = ebss as *const () as usize;
     (sbss_ptr..ebss_ptr).for_each(|a| unsafe { (a as *mut u8).write_volatile(0) });
 }
-
 #[no_mangle]
 pub fn rust_main() -> ! {
     clear_bss();
