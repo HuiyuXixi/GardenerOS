@@ -1,25 +1,20 @@
+mod context;
+
 use core::arch::global_asm;
+global_asm!(include_str!("trap.S"));
+
 use riscv::register::{
     mtvec::TrapMode,
     stvec,
-    scause::{self, Trap, Exception},
+    scause::{
+        self,
+        Trap,
+        Exception,
+    },
     stval,
 };
 
-mod context;
-pub use context::TrapContext;
-
 use crate::syscall::syscall;
-use crate::batch::run_next_app;
-
-global_asm!(include_str!("trap.S"));
-
-pub fn init() {
-    extern "C" { fn __alltraps(); }
-    unsafe {
-        stvec::write(__alltraps as *const () as usize, TrapMode::Direct);
-    }
-}
 
 #[no_mangle]
 pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
@@ -33,11 +28,11 @@ pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
         Trap::Exception(Exception::StoreFault) |
         Trap::Exception(Exception::StorePageFault) => {
             println!("[kernel] PageFault in application, core dumped.");
-            run_next_app();
+            panic!("Unsupported trap");
         }
         Trap::Exception(Exception::IllegalInstruction) => {
             println!("[kernel] IllegalInstruction in application, core dumped.");
-            run_next_app();
+            panic!("Unsupported trap");
         }
         _ => {
             panic!("Unsupported trap {:?}, stval = {:#x}!", scause.cause(), stval);
@@ -45,3 +40,12 @@ pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
     }
     cx
 }
+
+pub fn init() {
+    extern "C" { fn __alltraps(); }
+    unsafe {
+        stvec::write(__alltraps as *const () as usize, TrapMode::Direct);
+    }
+}
+
+pub use context::TrapContext;

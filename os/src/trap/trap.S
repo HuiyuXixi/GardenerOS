@@ -2,10 +2,12 @@
 .macro SAVE_GP n
     sd x\n, \n*8(sp)
 .endm
+
     .section .text
     .globl __alltraps
     .globl __restore
     .align 2
+    
 __alltraps:
     csrrw sp, sscratch, sp
     addi sp, sp, -34*8
@@ -28,8 +30,9 @@ __alltraps:
 .macro LOAD_GP n
     ld x\n, \n*8(sp)
 .endm
+
 __restore:
-    mv sp, a0
+    # mv sp, a0
     ld t0, 32*8(sp)
     ld t1, 33*8(sp)
     ld t2, 2*8(sp)
