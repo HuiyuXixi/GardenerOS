@@ -2,12 +2,14 @@ mod heap_allocator;
 mod address;
 mod frame_allocator;
 mod page_table;
+mod memory_set;
 
 use address::{VPNRange, StepByOne};
 pub use address::{PhysAddr, VirtAddr, PhysPageNum, VirtPageNum};
 pub use frame_allocator::{FrameTracker, frame_alloc};
-use page_table::PTEFlags;
+use page_table::{PTEFlags, PageTable};
 pub use page_table::PageTableEntry;
+pub use memory_set::{MemorySet, MapPermission};
 
 pub fn init() {
     heap_allocator::init_heap();
